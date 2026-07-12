@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐰 小兔健康日记</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+      background: #F5F0E8;
+      color: #4A3F35;
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+    .header {
+      background: linear-gradient(135deg, #8BA888 0%, #7C9A7A 100%);
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(74,63,53,0.08);
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #FEFCF7;
+      letter-spacing: 2px;
+    }
+    .header p {
+      font-size: 13px;
+      color: rgba(254,252,247,0.75);
+      margin-top: 4px;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: #FEFCF7;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 6px rgba(139,168,136,0.12);
+      border: 1px solid rgba(201,185,154,0.2);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #7C9A7A;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon { font-size: 18px; }
+
+    /* 健康状态 */
+    .health-grid {
+      display: flex;
+      gap: 10px;
+    }
+    .health-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border: 2px solid #E8E0D4;
+      border-radius: 12px;
+      background: #FEFCF7;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .health-btn:active { transform: scale(0.96); }
+    .health-btn .emoji { font-size: 32px; line-height: 1; }
+    .health-btn .label { font-size: 12px; color: #8A7F72; font-weight: 500; }
+    .health-btn.good.active   { border-color: #7C9A7A; background: #E8F0E0; }
+    .health-btn.normal.active { border-color: #C9B99A; background: #F5F0E6; }
+    .health-btn.bad.active    { border-color: #D4A76A; background: #F5EDE0; }
+    .health-btn.good.active .label   { color: #5A7A58; }
+    .health-btn.normal.active .label { color: #9A8A6A; }
+    .health-btn.bad.active .label    { color: #B08A5A; }
+
+    /* 日期 */
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .date-row .date-text { font-size: 14px; color: #8A7F72; }
+    .date-nav { display: flex; gap: 8px; }
+    .date-nav button {
+      background: #E8E0D4; border: none; border-radius: 8px;
+      width: 32px; height: 32px; font-size: 16px;
+      cursor: pointer; color: #6A5F52; transition: background 0.15s;
+    }
+    .date-nav button:hover { background: #D9CFC0; }
+
+    /* 快速选择 */
+    .food-presets {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .food-presets button {
+      padding: 6px 14px; border: 1.5px solid #D9CFC0; border-radius: 20px;
+      background: #FEFCF7; font-size: 13px; color: #6A5F52;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .food-presets button:hover {
+      border-color: #8BA888; background: #E8F0E0; color: #4A6A48;
+    }
+
+    /* 输入区 */
+    .food-input-row {
+      display: flex; gap: 10px; margin-bottom: 12px;
+    }
+    .food-input-row input {
+      flex: 1; padding: 10px 14px; border: 1.5px solid #E0D8CC; border-radius: 10px;
+      font-size: 14px; background: #FEFCF7; color: #4A3F35;
+      outline: none; transition: border-color 0.2s;
+    }
+    .food-input-row input:focus { border-color: #8BA888; }
+    .food-input-row input::placeholder { color: #B0A594; }
+    .food-input-row .gram-input { flex: 0 0 90px; }
+    .food-input-row .add-btn {
+      padding: 10px 18px; border: none; border-radius: 10px;
+      background: #8BA888; color: #FEFCF7; font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: background 0.15s; white-space: nowrap;
+    }
+    .food-input-row .add-btn:hover { background: #7C9A7A; }
+
+    /* 记录列表 */
+    .record-list { list-style: none; }
+    .record-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #F0E8DC;
+    }
+    .record-item:last-child { border-bottom: none; }
+    .record-item .food-name { font-size: 14px; color: #4A3F35; }
+    .record-item .food-gram { font-size: 13px; color: #8A7F72; margin-left: 6px; }
+    .record-item .del-btn {
+      background: none; border: none; color: #C0B0A0; font-size: 16px;
+      cursor: pointer; padding: 4px 6px; border-radius: 6px; transition: background 0.15s;
+    }
+    .record-item .del-btn:hover { background: #F5EDE0; color: #B08A5A; }
+
+    .empty-hint {
+      text-align: center; color: #B0A594; font-size: 13px; padding: 16px 0;
+    }
+
+    /* 总结 */
+    .summary-area {
+      background: linear-gradient(135deg, #E8F0E0, #F5F0E8); border-radius: 12px;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .summary-area .status-icon { font-size: 24px; }
+    .summary-area .status-text { font-size: 14px; color: #5A7A58; font-weight: 500; }
+    .summary-area .food-count { font-size: 13px; color: #8A7F72; }
+
+    @media (max-width: 400px) {
+      .health-btn .emoji { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🐰 小兔健康日记</h1>
+  <p>记录毛茸茸的每一天</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="date-row">
+      <span class="date-text" id="dateDisplay"></span>
+      <div class="date-nav">
+        <button id="prevDay">◀</button>
+        <button id="nextDay">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">❤️</span>今日健康状态</div>
+    <div class="health-grid" id="healthGrid">
+      <div class="health-btn good" data-level="good">
+        <span class="emoji">🥰</span>
+        <span class="label">超棒</span>
+      </div>
+      <div class="health-btn normal" data-level="normal">
+        <span class="emoji">😊</span>
+        <span class="label">不错</span>
+      </div>
+      <div class="health-btn bad" data-level="bad">
+        <span class="emoji">😔</span>
+        <span class="label">不太好</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">🥗</span>喂食记录</div>
+    <div class="food-presets" id="foodPresets">
+      <button data-food="干草">🌿 干草</button>
+      <button data-food="新鲜蔬菜">🥬 新鲜蔬菜</button>
+      <button data-food="兔粮">🌾 兔粮</button>
+      <button data-food="零食">🍪 零食</button>
+      <button data-food="水">💧 水</button>
+    </div>
+    <div class="food-input-row">
+      <input type="text" id="foodNameInput" placeholder="食物名称" autocomplete="off">
+      <input type="number" id="foodGramInput" class="gram-input" placeholder="克数" min="0" autocomplete="off">
+      <button class="add-btn" id="addFoodBtn">记录</button>
+    </div>
+    <ul class="record-list" id="recordList">
+      <div class="empty-hint">还没有喂食记录～ 添加一条吧</div>
+    </ul>
+  </div>
+
+  <div class="summary-area" id="summaryArea">
+    <span class="status-icon" id="summaryIcon">🥰</span>
+    <span class="status-text" id="summaryStatus">今天状态超棒！</span>
+    <span class="food-count" id="summaryCount">喂食 0 次</span>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  'use strict';
+  const STORAGE_KEY = 'bunny_health_data';
+  function loadData() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : {}; }
+    catch { return {}; }
+  }
+  function saveData(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  function fmtDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function fmtDisplay(d) {
+    const w = ['日','一','二','三','四','五','六']; return `${d.getMonth()+1}月${d.getDate()}日 周${w[d.getDay()]}`;
+  }
+  function today() { const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+  function addDays(d,n) { const c=new Date(d); c.setDate(c.getDate()+n); return c; }
+
+  let curDate = today();
+  let appData = loadData();
+
+  function dayData(d) {
+    const k = fmtDate(d);
+    if (!appData[k]) appData[k] = { health: null, foods: [] };
+    return appData[k];
+  }
+
+  const $ = id => document.getElementById(id);
+  const dom = {
+    date: $('dateDisplay'),
+    grid: $('healthGrid'),
+    btns: $('healthGrid').querySelectorAll('.health-btn'),
+    presets: $('foodPresets'),
+    nameInp: $('foodNameInput'),
+    gramInp: $('foodGramInput'),
+    addBtn: $('addFoodBtn'),
+    list: $('recordList'),
+    icon: $('summaryIcon'),
+    status: $('summaryStatus'),
+    count: $('summaryCount'),
+    prev: $('prevDay'),
+    next: $('nextDay'),
+  };
+
+  function render() {
+    const dd = dayData(curDate);
+    dom.date.textContent = fmtDisplay(curDate);
+    dom.btns.forEach(b => b.classList.toggle('active', b.dataset.level === dd.health));
+    renderList(dd.foods);
+    const hm = { good:{i:'🥰',t:'今天状态超棒！'}, normal:{i:'😊',t:'今天状态还不错~'}, bad:{i:'😔',t:'今天好像不太舒服'} };
+    if (dd.health && hm[dd.health]) { dom.icon.textContent = hm[dd.health].i; dom.status.textContent = hm[dd.health].t; }
+    else { dom.icon.textContent = '🐰'; dom.status.textContent = '今天状态还没记录呢'; }
+    dom.count.textContent = `喂食 ${(dd.foods||[]).length} 次`;
+  }
+
+  function renderList(foods) {
+    if (!foods || !foods.length) { dom.list.innerHTML = '<div class="empty-hint">还没有喂食记录～ 添加一条吧</div>'; return; }
+    dom.list.innerHTML = foods.map((f,i) => {
+      const g = f.gram ? ` ${f.gram}g` : '';
+      return `<li class="record-item"><span><span class="food-name">${esc(f.name)}</span><span class="food-gram">${g}</span></span><button class="del-btn" data-i="${i}" aria-label="删除">&times;</button></li>`;
+    }).join('');
+    dom.list.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', function() {
+      const dd = dayData(curDate); dd.foods.splice(+this.dataset.i,1); saveData(appData); render();
+    }));
+  }
+
+  function esc(t) { const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+
+  dom.prev.addEventListener('click', () => { curDate=addDays(curDate,-1); render(); });
+  dom.next.addEventListener('click', () => { const n=addDays(curDate,1); if(n>today()) return; curDate=n; render(); });
+  dom.btns.forEach(b => b.addEventListener('click', function() { const dd=dayData(curDate); dd.health=this.dataset.level; saveData(appData); render(); }));
+  dom.presets.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; dom.nameInp.value=b.dataset.food; dom.nameInp.focus(); });
+  dom.addBtn.addEventListener('click', () => {
+    const n=dom.nameInp.value.trim(); if(!n) { dom.nameInp.focus(); return; }
+    const g=parseInt(dom.gramInp.value,10); const dd=dayData(curDate);
+    dd.foods.push({name:n, gram:isNaN(g)?null:g}); saveData(appData);
+    dom.nameInp.value=''; dom.gramInp.value=''; dom.nameInp.focus(); render();
+  });
+  dom.gramInp.addEventListener('keydown', e => { if(e.key==='Enter') dom.addBtn.click(); });
+  dom.nameInp.addEventListener('keydown', e => { if(e.key==='Enter') dom.gramInp.focus(); });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
